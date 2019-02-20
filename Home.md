@@ -80,13 +80,14 @@ This utility depends on Perl and tree. Please note that in RHEL 7 minimal instal
 ## System configuration file
 
 The first is so called system-wide blacklist which is located in /etc/saferm.conf. If it does not exist on the first invocation it will be created from the default blacklist in the script.  Please not that the set changes from one version to another so the regex below should be viewed as just an example, not that actual set of default expression: 
+
 `#`
 `# ====================== TYPES OF CHECKS ================================`
-`# === IMPLEMENTED ===`
+`#`
 `# a -- absolute protection using supplied prefix; type of object does not matter (for example, it can be iether link or directory)`
 `# d -- Protected only if match is a directory.`
-`# l -- protected only if the match is a link`
 `# f -- protected only if the match is a file`
+`# l -- protected only if the match is a link`
 
 `# 1: All level 2 directories`
 `^/\w+$ d`
