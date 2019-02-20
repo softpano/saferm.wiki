@@ -82,51 +82,54 @@ This utility depends on Perl and tree. Please note that in RHEL 7 minimal instal
 The first is so called system-wide blacklist which is located in /etc/saferm.conf. If it does not exist on the first invocation it will be created from the default blacklist in the script.  Please not that the set changes from one version to another so the regex below should be viewed as just an example, not that actual set of default expression: 
 
 `#`
+
 `# ====================== TYPES OF CHECKS ================================`
+
 `#`
+
 `# a -- absolute protection using supplied prefix; type of object does not matter (for example, it can be iether link or directory)`
+
 `# d -- Protected only if match is a directory.`
+
 `# f -- protected only if the match is a file`
+
 `# l -- protected only if the match is a link`
 
 `# 1: All level 2 directories`
-`^/\w+$ d`
-`# 2: All files in /boot are protected`
-`^/boot($|/) a`
-`# 3: All files in /dev are protected`
-`^/dev($|/) a`
-`# 4: /root/bin and root/.ssh directorories`
-`^/root($|/bin$|.ssh$)' d`
-`# 5: dot files in root`
-`^/root/\.bash f`
-`# 6: Files directly in /etc, not in subdirectories`
-`^/etc/([-\w]+($|\.conf)) f`
-`# 7: Subdirectories of /etc including .d .daily directories such as profile.d yum.d`
-`^/etc/[-\w]+($|.\w+$)' d`
-`# 8: Home directories (diectories only, not the content; they should be removed with userdel not rm`
-`^/home/\w+/$ d`
-`# 9: Dot files and files in .ssh directory`
-`^/home/\w+/(\.ssh|\.bash) f`
-`# 10: Proc directory`
-`^/proc($|/) a`
-`# 11: Links introduced in RHEL7`
-`^/bin$|^/sbin$|^/lib$|^lib64$ l`
-`# 12: /sys`
-`^/sys$' a`
-`# 13: Subdirectories in /usr are protected`
-`^/usr($|\w+) d`
-`# 14: subdirectories of /var`
-`^/var($|\w+) d`
-`# 15: log file`
-`^/var/log/messages f`
-`# 16: .ssh directories on any level of nesting`
-`^.*/\.ssh$ d`
 
-After that you can edit it to adapt to your system (default system blacklist is Red Hat oriented)
+`^/\w+$ d`
+
+`# 2: All files in /boot are protected`
+
+`^/boot($|/) a`
+
+`# 3: All files in /dev are protected`
+
+`^/dev($|/) a`
+
+`# 4: /root/bin and root/.ssh directorories`
+
+`^/root($|/bin$|.ssh$)' d`
+
+`# 5: dot files in root`
+
+`^/root/\.bash f`
+
+`# 6: Files directly in /etc, not in subdirectories`
+
+`^/etc/([-\w]+($|\.conf)) f`
+
+... ... ...
+
+After this file was created, you can edit it to adapt to your system (default system blacklist is Red Hat oriented)
 
 ## User (or private) configuration file
 
-This the user-specific blacklist which is located in ~/.saferm  and can added to system blacklist directories and files that are important for you. 
+For users without root privileges this is the only configuration file that can be edited. Entires in it are added to the entries in  system configuration file. 
+
+It can be multiple such files tuned to different Tasks with different sets of protection regex. The one that is used can be symlinked to the ~/Saferm/saferm.conf
+
+This the user-specific blacklist which is located in ~/Saferm/saferm.conf  and can added to system blacklist directories and files that are important for you. 
 
 Location of both files can be changed via environment variables
 
@@ -139,7 +142,9 @@ Location of both files can be changed via environment variables
 the program produces diagnostic messages in three categories 
 
 1. W -- warnings
+
 1. E -- correctable errors
+
 1. S -- un-correctable errors
 
 By default messages are written to console and  to the log file. The latter is written to the directory ~/Saferm/Logs. Only last 24 entries are preserved to avoid consuming unnecessary space 
