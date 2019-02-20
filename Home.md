@@ -6,6 +6,50 @@ Perl wrapper for rm which prevents accidental deletions using a set of regular e
 
 ## Introduction
 
+The key idea is to use a set of Perl regular expression to detect "creative uses of rm" -- situation when system files or important user files are accidentlaly deleted.
+ 
+Default set of protection regex (perl regular expressions) is provided within  the  utility and is wrtten to /etc/saferm.conf on the first invocation, if no such file exists.
+
+Default /etc/saferm.conf is written for RHEL 6/7 and /etc/saferm.conf needs to be manually adapted to other flavors of Linux
+
+The unitlity performs additional "sanity" checks if -r (or -R) option is specified
+
+Normally should be aliased to rm command, so that it is used only for interactive sessions.
+
+# OPTIONS:
+`--help -- prints the help screen and exits`
+`-<number> -- allow to specify the upper limit for deleted files (the default is 100).`
+For example
+`saferm -1000 /Data/Old_backup/*htm`
+
+All other options are passed to rm command unchanged.
+
+# Configuration
+
+The utility uses two configuration files:
+
+1. /etc/saferm.conf  System configuration filer (usually contains protection of system directories). If absent the utility writes it on the first invocation, it is run as root. 
+
+1.     ~/.saferm.conf    Private configuration file (usually contains regex to protect vital user directories). duplicate entries in this file overwrite entries in system contifuration file 
+
+# Operation
+
+The utility reads the set of "typed" regular expression  and then creates the list of files to be deleted. Each regular exprssion  is applied only to the files of specified type. 
+
+Four types are currently accepted: 
+1. l- link
+1. f - file
+1. d - directory
+1. a - any type
+
+Each file is analyzed against the set of regular expressions compatible with the type of this file.
+
+If no rules are violated the utility generate and executes rm command with three additional options --one-filesystem, -I and -v
+
+If recursive key is given only one argument is accepted for safety reasons. Also rm command is generated, but not executed.
+
+## Installation
+
 Currently installation consists of copying the  script into one of the directories on your path an creation of the alias to this place. For example
 
 alias rm='/usr/bin/saferm'
@@ -14,9 +58,14 @@ The program uses two blacklists (system-wide and user-specific), each of which c
 
 Defaults are /etc/saferm.conf and ~/.saferm.conf . They can be overwritten via env. variables saferm_conf and saferm_private_conf, correspondingly. 
 
+## Dependencies
+
+This utility depends on Perl and tree. Please note that in RHEL 7 minimal install the utility tree is not included and needs to be installed separatly via
+`yum install tree` 
+
 ## System configuration file
 
-The first is so called system-wide blacklist which is located in /etc/saferm.conf. If it does not exist on the first invocation it will be created from the default backlist in the script. 
+The first is so called system-wide blacklist which is located in /etc/saferm.conf. If it does not exist on the first invocation it will be created from the default blacklist in the script. 
 `#`
 `# ====================== TYPES OF CHECKS ================================`
 `# === IMPLEMENTED ===`
@@ -24,11 +73,7 @@ The first is so called system-wide blacklist which is located in /etc/saferm.con
 `# d -- Protected only if match is a directory.`
 `# l -- protected only if the match is a link`
 `# f -- protected only if the match is a file`
-`# === UNDER CONSIDERATION ===`
-`# t -- TAG for the object (for example root:sys is detected then the whole tree is protected. any deletion of subdirectories is not allowed, type of object does not matter`
-`# 9 -- No more then N files in the directory. Directories is extracted from full path and the counter for directory hash increases. If counter exceeds specified limit the operation if blocked (1 to 9). Should be the first and only symbol.`
-`# b -- delete and create the copy in the backup directory`
-`#`
+
 `# 1: All level 2 directories`
 `^/\w+$ d`
 `# 2: All files in /boot are protected`
@@ -67,7 +112,7 @@ The first is so called system-wide blacklist which is located in /etc/saferm.con
 `# 17: Subdiretories in Scratch`
 `^/Scratch($|/\w+/$)' d`
 `# 18: .ssh directories on any level of nesting`
-`^.*/.ssh$ d`
+`^.*/\.ssh$ d`
 
 After that you can edit it to adapt to your system (default system blacklist is Red Hat oriented)
 
@@ -77,10 +122,8 @@ The second is user blacklist lives in ~/.saferm  and can add to system blacklis
 
 In the future this script might also allow to use a certain combination of owner and group (for example root:sys) as a poor man system attribute (Unix does not have system attribute for files and directories). We need to see if this feature is useful.  
 
-There are three tags under  consideration as for their usefulness: 
-`# === UNDER CONSIDERATION ===`
-`# t -- aTtr of the object (for example root:sys type of object does not matter)`
-`# 9 -- No more then N files in the directory. Directories is extracted from full path and the counter for directory hash increases. If counter exceeds specified limit the operation if blocked (1 to 9). Should be the first and only symbol.`
-`# b -- delete and create the copy in the backup directory`
+See also 
 
-See also safe-rm - https://launchpad.net/safe-rm  -- similar script that uses text strings instead of regular expression in the same way as this one.  Somewhat different logic too. 
+[Creative uses of rm](http://www.softpanorama.org/Admin/Horror_stories/creative_uses_of_rm.shtml)
+
+[safe-rm](https://launchpad.net/safe-rm) another, more simple wrapper also written in Perl, that uses text strings instead of regular expressions. 
