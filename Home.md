@@ -54,7 +54,8 @@ Four types are currently supported:
 1. l- link
 1. f - file
 1. d - directory
-1. a - any type
+1. a - regex applied to any type of objects
+1. p - similar to "a" applied to objects of any type, but the matching is perform with fixed prefix string, not as  regex
 
 Each file is analyzed against the set of regular expressions compatible with the type of this file.
 
