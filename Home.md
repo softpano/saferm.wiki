@@ -44,6 +44,8 @@ System configuration filer (usually contains protection of system directories). 
 
 Private configuration file (usually contains regex to protect vital user directories). Duplicate entries in this file overwrite entries in system configuration file
 
+You can have multiple configuration files for different operations and symlink one of them to ~/.saferm.conf
+
 # Operation
 
 The utility reads the set of "typed" regular expression  and then creates the list of files to be deleted. Each regular expression is applied only to the files of specified type. 
@@ -139,7 +141,7 @@ the program produces diagnostic messages in three categories
 1. E -- correctable errors
 1. S -- un-correctable errors
 
-By default messages are written to console and  to the log file. The latter is written to the directory ~/Saferm. Default log retention period is 30 days 
+By default messages are written to console and  to the log file. The latter is written to the directory ~/Saferm/Logs. Only last 24 entries are preserved to avoid consuming unnecessary space 
 
 
 # See also 
