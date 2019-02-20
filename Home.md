@@ -8,7 +8,7 @@ Perl wrapper for rm which prevents accidental deletions using a set of regular e
 
 The key idea is to use a set of Perl regular expression to detect "creative uses of rm" -- situation when system files or important user files are accidentlaly deleted.
  
-Default set of protection regex (perl regular expressions) is provided within  the  utility and is wrtten to /etc/saferm.conf on the first invocation, if no such file exists.
+Default set of protection regex (perl regular expressions) is provided within  the  utility. It saferm is run  as root it will be  written to /etc/saferm.conf on the first invocation, if no such file exists.
 
 Default /etc/saferm.conf is written for RHEL 6/7 and /etc/saferm.conf needs to be manually adapted to other flavors of Linux
 
@@ -16,13 +16,21 @@ The unitlity performs additional "sanity" checks if -r (or -R) option is specifi
 
 Normally should be aliased to rm command, so that it is used only for interactive sessions.
 
-# OPTIONS:
+# Options
+
+All rm options are passed to generated rm command. 
+
+Unitity intercents and executes only two own options (both are remove from set of options passed to rem):
+ 
 `--help -- prints the help screen and exits`
+
 `-<number> -- allow to specify the upper limit for deleted files (the default is 100).`
+
 For example
+
 `saferm -1000 /Data/Old_backup/*htm`
 
-All other options are passed to rm command unchanged.
+Again, all other options are passed to rm command unchanged.
 
 # Configuration
 
@@ -30,7 +38,7 @@ The utility uses two configuration files:
 
 1. /etc/saferm.conf  System configuration filer (usually contains protection of system directories). If absent the utility writes it on the first invocation, it is run as root. 
 
-1.     ~/.saferm.conf    Private configuration file (usually contains regex to protect vital user directories). duplicate entries in this file overwrite entries in system contifuration file 
+1.     ~/.saferm.conf    Private configuration file (usually contains regex to protect vital user directories). Duplicate entries in this file overwrite entries in system configuration file
 
 # Operation
 
@@ -56,7 +64,7 @@ alias rm='/usr/bin/saferm'
 
 The program uses two blacklists (system-wide and user-specific), each of which consists of set of "typed" (see acceptable types below) Perl regular expressions.
 
-Defaults are /etc/saferm.conf and ~/.saferm.conf . They can be overwritten via env. variables saferm_conf and saferm_private_conf, correspondingly. 
+Defaults are /etc/saferm.conf and ~/Saferm/saferm.conf . They can be overwritten via env. variables saferm_conf and saferm_private_conf, correspondingly. 
 
 ## Dependencies
 
@@ -65,7 +73,7 @@ This utility depends on Perl and tree. Please note that in RHEL 7 minimal instal
 
 ## System configuration file
 
-The first is so called system-wide blacklist which is located in /etc/saferm.conf. If it does not exist on the first invocation it will be created from the default blacklist in the script. 
+The first is so called system-wide blacklist which is located in /etc/saferm.conf. If it does not exist on the first invocation it will be created from the default blacklist in the script.  Please not that the set changes from one version to another so the regex below should be viewed as just an example, not that actual set of default expression: 
 `#`
 `# ====================== TYPES OF CHECKS ================================`
 `# === IMPLEMENTED ===`
@@ -104,25 +112,33 @@ The first is so called system-wide blacklist which is located in /etc/saferm.con
 `^/var($|\w+) d`
 `# 15: log file`
 `^/var/log/messages f`
-`#`
-`# Site customarization`
-`#`
-`# 16: subdirectories in Apps`
-`^/Apps($|\w+/$) d`
-`# 17: Subdiretories in Scratch`
-`^/Scratch($|/\w+/$)' d`
-`# 18: .ssh directories on any level of nesting`
+`# 16: .ssh directories on any level of nesting`
 `^.*/\.ssh$ d`
 
 After that you can edit it to adapt to your system (default system blacklist is Red Hat oriented)
 
-## User (or private)  configuration file
+## User (or private) configuration file
 
-The second is user blacklist lives in ~/.saferm  and can add to system blacklist directories and files that are important for you. 
+This the user-specific blacklist which is located in ~/.saferm  and can added to system blacklist directories and files that are important for you. 
 
-In the future this script might also allow to use a certain combination of owner and group (for example root:sys) as a poor man system attribute (Unix does not have system attribute for files and directories). We need to see if this feature is useful.  
+Location of both files can be changed via environment variables
 
-See also 
+`saferm_global_conf`
+
+`saferm_local_conf`
+
+# Diagnostics and logging
+
+the program produces diagnostic messages in three categories 
+
+1. W -- warnings
+1. E -- correctable errors
+1. S -- un-correctable errors
+
+By default messages are written to console and  to the log file. The latter is written to the directory ~/Saferm. Default log retention period is 30 days 
+
+
+# See also 
 
 [Creative uses of rm](http://www.softpanorama.org/Admin/Horror_stories/creative_uses_of_rm.shtml)
 
