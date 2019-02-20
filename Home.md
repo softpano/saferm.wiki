@@ -36,15 +36,19 @@ Again, all other options are passed to rm command unchanged.
 
 The utility uses two configuration files:
 
-1. /etc/saferm.conf  System configuration filer (usually contains protection of system directories). If absent the utility writes it on the first invocation, it is run as root. 
+1. `/etc/saferm.conf`  
 
-1.     ~/.saferm.conf    Private configuration file (usually contains regex to protect vital user directories). Duplicate entries in this file overwrite entries in system configuration file
+System configuration filer (usually contains protection of system directories). If absent the utility writes it on the first invocation, it is run as root. 
+
+1.    ` ~/.saferm.conf`    
+
+Private configuration file (usually contains regex to protect vital user directories). Duplicate entries in this file overwrite entries in system configuration file
 
 # Operation
 
-The utility reads the set of "typed" regular expression  and then creates the list of files to be deleted. Each regular exprssion  is applied only to the files of specified type. 
+The utility reads the set of "typed" regular expression  and then creates the list of files to be deleted. Each regular expression is applied only to the files of specified type. 
 
-Four types are currently accepted: 
+Four types are currently supported: 
 1. l- link
 1. f - file
 1. d - directory
