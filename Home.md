@@ -12,7 +12,7 @@ Default set of protection regex (perl regular expressions) is provided within  t
 
 Default /etc/saferm.conf is written for RHEL 6/7 and /etc/saferm.conf needs to be manually adapted to other flavors of Linux
 
-The unitlity performs additional "sanity" checks if -r (or -R) option is specified
+The unility performs additional "sanity" checks if -r (or -R) option is specified
 
 Normally should be aliased to rm command, so that it is used only for interactive sessions.
 
@@ -36,15 +36,15 @@ Again, all other options are passed to rm command unchanged.
 
 The utility uses two configuration files:
 
-1. `/etc/saferm.conf`  
+`/etc/saferm.conf`  
 
 System configuration filer (usually contains protection of system directories). If absent the utility writes it on the first invocation, it is run as root. 
 
-1.    ` ~/.saferm.conf`    
+` ~/Saferm/saferm.conf`    
 
 Private configuration file (usually contains regex to protect vital user directories). Duplicate entries in this file overwrite entries in system configuration file
 
-You can have multiple configuration files for different operations and symlink one of them to ~/.saferm.conf
+You can have multiple configuration files for different operations and symlink one of them to ~/Saferm/saferm.conf
 
 # Operation
 
@@ -70,11 +70,12 @@ alias rm='/usr/bin/saferm'
 
 The program uses two blacklists (system-wide and user-specific), each of which consists of set of "typed" (see acceptable types below) Perl regular expressions.
 
-Defaults are /etc/saferm.conf and ~/Saferm/saferm.conf . They can be overwritten via env. variables saferm_conf and saferm_private_conf, correspondingly. 
+Defaults are /etc/saferm.conf and ~/Saferm/saferm.conf . They can be overwritten via env. variables saferm_global_conf and saferm_private_conf, correspondingly. 
 
 ## Dependencies
 
-This utility depends on Perl and tree. Please note that in RHEL 7 minimal install the utility tree is not included and needs to be installed separatly via
+This utility depends on Perl and tree. Please note that in RHEL 7 minimal install the utility tree is not included and needs to be installed separately via the command: 
+
 `yum install tree` 
 
 ## System configuration file
